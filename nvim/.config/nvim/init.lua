@@ -998,9 +998,9 @@ local function apply_theme(name)
 	local ok, err = pcall(vim.cmd.colorscheme, name)
 	if not ok then
 		print("Could not load theme: " .. tostring(name) .. " (" .. tostring(err) .. ")")
-		return
+		return false
 	end
-	print("Theme: " .. name)
+	return true
 end
 
 apply_theme(default_theme)
@@ -1017,13 +1017,15 @@ vim.keymap.set("n", "<leader>tt", function()
 		end
 	end
 
-	apply_theme(next_theme)
+	if apply_theme(next_theme) then
+		print("Theme: " .. next_theme)
+	end
 end, { desc = "Cycle theme" })
 
 vim.keymap.set("n", "<leader>tp", function()
 	vim.ui.select(available_themes(), { prompt = "Theme" }, function(item)
-		if item then
-			apply_theme(item)
+		if item and apply_theme(item) then
+			print("Theme: " .. item)
 		end
 	end)
 end, { desc = "Pick theme" })
